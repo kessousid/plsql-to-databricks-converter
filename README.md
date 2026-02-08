@@ -1,6 +1,46 @@
-# Oracle PL/SQL to Databricks Conversion Accelerator
+# Oracle PL/SQL to Databricks Converter
 
-Automated conversion of Oracle PL/SQL source code to **PySpark + SQL** or **Databricks SQL**, designed to run as a Databricks Workflow.
+Standalone, offline tool that converts Oracle PL/SQL source code to **PySpark (Python)** or **Databricks SQL**. No internet or API keys required.
+
+## Installation
+
+```bash
+# 1. Clone or unzip the project
+cd plsql-to-databricks-accelerator
+
+# 2. Install dependencies
+pip install -r requirements.txt
+```
+
+## Usage
+
+### Option 1: Web GUI
+
+```bash
+python3 web/app.py
+```
+
+Open http://localhost:5000 in your browser. Drag & drop your PL/SQL files, choose output format, and click **Convert**.
+
+### Option 2: Command Line (CLI)
+
+```bash
+# Convert a directory of files to PySpark
+python3 cli.py ./oracle_files ./output
+
+# Convert to Databricks SQL
+python3 cli.py ./oracle_files ./output --format databricks_sql
+
+# Convert a single file
+python3 cli.py single_file.sql ./output
+
+# With catalog/schema options
+python3 cli.py ./oracle_files ./output --catalog analytics --schema bronze
+```
+
+**Supported input files:** `.sql`, `.prc`, `.fnc`, `.pks`, `.pkb`, `.trg`
+
+**Output:** Converted `.py` or `.sql` files + `conversion_report.html`
 
 ## Architecture
 
@@ -8,34 +48,6 @@ Two-layer parsing strategy:
 
 - **Layer 1 — sqlglot**: Transpiles SQL statements (SELECT, INSERT, UPDATE, DELETE, MERGE, DDL, analytic functions, PIVOT/UNPIVOT) from Oracle to Databricks dialect.
 - **Layer 2 — Custom recursive descent parser**: Handles PL/SQL procedural constructs (procedures, functions, packages, cursors, exception handling, triggers, bulk operations, dynamic SQL, collections, object types) and produces an AST walked by code generators.
-
-## Quick Start
-
-### Local Development
-
-```bash
-pip install -e ".[dev]"
-pytest tests/ -v
-```
-
-### Databricks
-
-1. Upload the project to your Databricks workspace or mount via Repos.
-2. Run `notebooks/99_setup.py` to install dependencies.
-3. Open `notebooks/01_driver.py`, configure the widgets (input path, output format), and **Run All**.
-
-## Pipeline
-
-```
-Input (.sql/.pks/.pkb/.prc/.fnc/.trg files)
-  → 01_driver (orchestrator)
-  → 02_file_ingestion (discover + split into compilation units)
-  → 03_parser (tokenize + parse → AST)
-  → 04_converter (walk AST, sqlglot for SQL, procedural transforms)
-  → 05_code_generator (emit .py or .sql files)
-  → 06_report_generator (HTML + JSON report with confidence scores)
-  → Output files + report
-```
 
 ## Conversion Patterns
 
@@ -53,28 +65,6 @@ Input (.sql/.pks/.pkb/.prc/.fnc/.trg files)
 | Collections | Python `list` / `dict` | `ARRAY` / `MAP` |
 | Object types | `@dataclass` | `STRUCT<...>` |
 
-## Dependencies
-
-- **Runtime**: `sqlglot>=25.0.0`
-- **Dev**: `pytest>=7.0`, `pytest-cov`
-
-## Project Structure
-
-```
-├── notebooks/          # Databricks notebooks (01-06 + 99_setup)
-├── src/
-│   ├── parser/         # Lexer, token types, recursive descent parser, AST nodes
-│   ├── converter/      # Orchestrator + specialized converters (13 modules)
-│   ├── mappings/       # Data types, functions, DBMS/UTL packages, exceptions
-│   ├── generator/      # PySpark and Databricks SQL output generators
-│   ├── reporting/      # HTML/JSON reports with confidence scoring
-│   └── utils/          # Config, logging, file I/O
-├── tests/              # 85 unit + integration tests
-│   └── fixtures/       # Sample PL/SQL files
-├── setup.py
-└── requirements.txt
-```
-
 ## Confidence Scores
 
 Each converted unit receives a confidence score:
@@ -86,3 +76,37 @@ Each converted unit receives a confidence score:
 | 50-69% | LOW | Significant manual review needed |
 | 30-49% | MANUAL REVIEW | Structural changes required |
 | < 30% | UNSUPPORTED | No automated conversion possible |
+
+## Running Tests
+
+```bash
+pip install -e ".[dev]"
+pytest tests/ -v
+```
+
+## Dependencies
+
+- **Runtime:** `sqlglot>=25.0.0`
+- **Web GUI:** `flask>=3.0`
+- **Dev:** `pytest>=7.0`, `pytest-cov`
+
+## Project Structure
+
+```
+├── cli.py              # CLI entry point for batch conversion
+├── web/
+│   ├── app.py          # Flask web GUI
+│   ├── templates/
+│   └── static/
+├── src/
+│   ├── parser/         # Lexer, token types, recursive descent parser, AST nodes
+│   ├── converter/      # Orchestrator + 13 specialized converters
+│   ├── mappings/       # Data types, functions, DBMS/UTL packages, exceptions
+│   ├── generator/      # PySpark and Databricks SQL output generators
+│   ├── reporting/      # HTML/JSON reports with confidence scoring
+│   └── utils/          # Config, logging, file I/O
+├── tests/              # 309 tests
+│   └── fixtures/       # Sample PL/SQL files
+├── setup.py
+└── requirements.txt
+```
