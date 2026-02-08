@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PL/SQL to Databricks Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>PL/SQL to Databricks Converter</h1>
+        <p class="subtitle">Upload Oracle PL/SQL files and convert them to PySpark or Databricks SQL</p>
+    </header>
+
+    <main>
+        <!-- Upload Section -->
+        <section class="card" id="upload-section">
+            <h2>Upload PL/SQL Files</h2>
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    <p>Drag &amp; drop PL/SQL files here</p>
+                    <p class="hint">or click to browse</p>
+                    <p class="hint">.sql, .prc, .fnc, .pks, .pkb, .trg</p>
+                </div>
+                <input type="file" id="file-input" multiple accept=".sql,.prc,.fnc,.pks,.pkb,.trg" hidden>
+            </div>
+            <div id="file-list" class="file-list" hidden></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section class="card" id="settings-section">
+            <h2>Settings</h2>
+            <div class="settings-grid">
+                <div class="setting">
+                    <label for="output-format">Output Format</label>
+                    <select id="output-format">
+                        <option value="pyspark">PySpark (Python)</option>
+                        <option value="databricks_sql">Databricks SQL</option>
+                    </select>
+                </div>
+                <div class="setting">
+                    <label for="catalog-name">Catalog Name</label>
+                    <input type="text" id="catalog-name" value="main" placeholder="main">
+                </div>
+                <div class="setting">
+                    <label for="schema-name">Schema Name</label>
+                    <input type="text" id="schema-name" value="default" placeholder="default">
+                </div>
+            </div>
+            <button id="convert-btn" class="btn-primary" disabled>Convert</button>
+        </section>
+
+        <!-- Progress -->
+        <section id="progress-section" class="card" hidden>
+            <div class="spinner"></div>
+            <p>Converting files...</p>
+        </section>
+
+        <!-- Error -->
+        <div id="error-banner" class="error-banner" hidden></div>
+
+        <!-- Results Section -->
+        <section id="results-section" hidden>
+            <!-- Summary -->
+            <div class="card summary-bar" id="summary-bar">
+                <div class="stat">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Total Units</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value stat-success" id="stat-success">0</span>
+                    <span class="stat-label">Successful</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value stat-fail" id="stat-failed">0</span>
+                    <span class="stat-label">Failed</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="stat-confidence">0%</span>
+                    <span class="stat-label">Avg Confidence</span>
+                </div>
+                <div class="stat actions">
+                    <button id="download-all-btn" class="btn-secondary">Download All (.zip)</button>
+                </div>
+            </div>
+
+            <!-- File Tabs + Code Viewer -->
+            <div class="card" id="code-viewer">
+                <div class="tabs" id="file-tabs"></div>
+                <div id="file-content">
+                    <div class="file-meta" id="file-meta"></div>
+                    <pre class="code-block"><code id="code-display"></code></pre>
+                </div>
+            </div>
+
+            <!-- Report -->
+            <details class="card" id="report-section">
+                <summary><h2 style="display:inline">Conversion Report</h2></summary>
+                <div id="report-container"></div>
+            </details>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

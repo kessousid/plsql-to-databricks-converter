@@ -1,0 +1,4 @@
+sqlglot>=25.0.0
+flask>=3.0
+pytest>=7.0
+pytest-cov
